@@ -1,8 +1,22 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 import requests
 from pydantic import BaseModel
 
-app = FastAPI()
+app = FastAPI(title="NeuroCode AI Backend", description="FastAPI server powered by Ollama qwen2.5-coder")
+
+# Enable CORS for frontend web application integration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Mount the frontend web application studio
+app.mount("/ui", StaticFiles(directory="frontend", html=True), name="frontend")
 
 class CodeInput(BaseModel):
     code: str
@@ -10,7 +24,8 @@ class CodeInput(BaseModel):
 @app.get("/")
 def home():
     return {
-        "Hello": "World!"
+        "Hello": "World!",
+        "web_studio": "http://127.0.0.1:8000/ui"
     }
     
 @app.get("/bot")

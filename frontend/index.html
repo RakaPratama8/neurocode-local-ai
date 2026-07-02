@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroCode AI — Intelligent Code Explainer Studio</title>
+    <meta name="description" content="An AI-powered programming assistant web application integrated with local FastAPI and Ollama LLM to demystify code snippets in simple terms.">
+    <!-- Google Fonts: Outfit for sleek modern UI, Fira Code for clean monospace code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Ambient Glow Effects -->
+    <div class="ambient-glow glow-cyan"></div>
+    <div class="ambient-glow glow-purple"></div>
+    <div class="cyber-grid"></div>
+
+    <!-- Header & Navigation -->
+    <header class="app-header" id="app-header">
+        <div class="logo-container">
+            <div class="logo-icon">⚡</div>
+            <div class="logo-text">
+                <span class="brand-title">NeuroCode</span>
+                <span class="brand-badge">AI STUDIO</span>
+            </div>
+        </div>
+
+        <!-- Live Server Status Bar -->
+        <nav class="status-nav" aria-label="System Status">
+            <div class="status-pill" id="status-server-pill" title="FastAPI Server Root Endpoint Status">
+                <span class="status-dot" id="server-dot"></span>
+                <span class="status-label">API Server:</span>
+                <span class="status-value" id="server-status-text">Checking...</span>
+            </div>
+            <div class="status-pill" id="status-bot-pill" title="Ollama Bot Engine Endpoint Status">
+                <span class="status-dot" id="bot-dot"></span>
+                <span class="status-label">Bot Engine:</span>
+                <span class="status-value" id="bot-status-text">Checking...</span>
+            </div>
+            <button class="icon-btn refresh-btn" id="refresh-status-btn" title="Refresh API Status" aria-label="Refresh API Status">
+                🔄
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-container" id="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section" id="hero-section">
+            <div class="hero-badge">🚀 Powered by FastAPI & Ollama qwen2.5-coder</div>
+            <h1 class="hero-title">Demystify Any Code with <span class="gradient-text">Local AI</span></h1>
+            <p class="hero-subtitle">
+                Paste complex algorithms, unfamiliar syntax, or buggy functions. Get instant, crystal-clear explanations written in plain English.
+            </p>
+        </section>
+
+        <!-- Interactive Code Studio -->
+        <section class="studio-section" id="studio-workspace">
+            <div class="studio-grid">
+                <!-- Left Column: Code Input Editor -->
+                <article class="glass-card editor-card" id="editor-container">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <span class="card-icon">💻</span>
+                            <h2 class="card-title">Code Input Studio</h2>
+                        </div>
+                        <div class="header-right">
+                            <label for="language-select" class="sr-only">Select Language Preset</label>
+                            <select id="language-select" class="language-dropdown">
+                                <option value="python">🐍 Python</option>
+                                <option value="javascript">⚡ JavaScript</option>
+                                <option value="cpp">⚙️ C++ / Rust</option>
+                                <option value="sql">🗄️ SQL Query</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Preset Code Snippets -->
+                    <div class="presets-bar" id="presets-container">
+                        <span class="presets-label">⚡ Try Samples:</span>
+                        <button class="preset-chip" id="preset-python-btn" data-preset="python">List Comprehension</button>
+                        <button class="preset-chip" id="preset-async-btn" data-preset="async">JS Async Fetch</button>
+                        <button class="preset-chip" id="preset-recursion-btn" data-preset="recursion">Recursive Fibonacci</button>
+                        <button class="preset-chip" id="preset-sql-btn" data-preset="sql">Complex JOIN Query</button>
+                    </div>
+
+                    <!-- Code Textarea -->
+                    <div class="editor-wrapper">
+                        <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
+                        <textarea 
+                            id="code-input" 
+                            class="code-textarea" 
+                            placeholder="// Paste your code snippet here...&#10;// Example:&#10;def quicksort(arr):&#10;    if len(arr) <= 1: return arr&#10;    pivot = arr[len(arr) // 2]&#10;    left = [x for x in arr if x < pivot]&#10;    return quicksort(left) + [pivot] + quicksort([x for x in arr if x > pivot])"
+                            spellcheck="false"
+                            rows="12"
+                        ></textarea>
+                    </div>
+
+                    <!-- Editor Action Bar -->
+                    <div class="editor-footer">
+                        <div class="editor-stats">
+                            <span id="char-count">0 chars</span> &bull; <span id="line-count">1 line</span>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="btn btn-secondary" id="clear-btn" title="Clear code editor">
+                                🗑️ Clear
+                            </button>
+                            <button class="btn btn-secondary" id="test-ai-btn" title="Test Ollama AI with /bot/code endpoint">
+                                🧪 Test AI Ping
+                            </button>
+                            <button class="btn btn-primary glow-button" id="explain-btn">
+                                <span class="btn-icon">✨</span>
+                                <span class="btn-text">Explain Code</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Right Column: AI Explanation & Insights -->
+                <article class="glass-card output-card" id="output-container">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <span class="card-icon">🧠</span>
+                            <h2 class="card-title">AI Insight & Explanation</h2>
+                        </div>
+                        <div class="header-right output-badges" id="output-meta" style="display: none;">
+                            <span class="meta-badge timer-badge" id="response-time">⚡ 0.0s</span>
+                            <span class="meta-badge model-badge">🤖 qwen2.5-coder:3b</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Output Display Area -->
+                    <div class="output-body" id="output-content">
+                        <!-- Default Empty State -->
+                        <div class="empty-state" id="empty-state">
+                            <div class="empty-icon-pulse">💡</div>
+                            <h3 class="empty-title">Waiting for your snippet</h3>
+                            <p class="empty-desc">
+                                Select a sample preset above or paste any code into the editor, then click <strong class="highlight-cyan">"Explain Code"</strong> to receive an easy-to-understand breakdown.
+                            </p>
+                        </div>
+
+                        <!-- Loading State (Hidden by default) -->
+                        <div class="loading-state" id="loading-state" style="display: none;">
+                            <div class="spinner-container">
+                                <div class="cyber-spinner"></div>
+                            </div>
+                            <h3 class="loading-title">Synthesizing Explanation...</h3>
+                            <p class="loading-step" id="loading-step-text">📡 Transmitting code payload to local API (`/bot/code`)...</p>
+                            <!-- Shimmer skeleton lines -->
+                            <div class="skeleton-wrapper">
+                                <div class="skeleton-line full"></div>
+                                <div class="skeleton-line three-quarter"></div>
+                                <div class="skeleton-line half"></div>
+                                <div class="skeleton-line full"></div>
+                                <div class="skeleton-line two-third"></div>
+                            </div>
+                        </div>
+
+                        <!-- Result State (Hidden by default) -->
+                        <div class="result-state" id="result-state" style="display: none;">
+                            <div class="result-content markdown-body" id="explanation-text"></div>
+                        </div>
+                    </div>
+
+                    <!-- Output Action Bar (Hidden by default) -->
+                    <div class="output-footer" id="output-actions" style="display: none;">
+                        <div class="feedback-text" id="copy-feedback"></div>
+                        <div class="action-buttons-right">
+                            <button class="btn btn-icon-text" id="speak-btn" title="Read explanation aloud using Web Speech API">
+                                🔊 Read Aloud
+                            </button>
+                            <button class="btn btn-icon-text" id="save-history-btn" title="Save this explanation to recent history">
+                                ⭐ Save Snippet
+                            </button>
+                            <button class="btn btn-success" id="copy-btn" title="Copy explanation to clipboard">
+                                📋 Copy Insight
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- API Endpoints Interactive Console & Documentation -->
+        <section class="api-console-section" id="api-docs-section">
+            <div class="glass-card api-card">
+                <div class="card-header clickable-header" id="toggle-api-btn" role="button" tabindex="0" aria-expanded="true">
+                    <div class="header-left">
+                        <span class="card-icon">🛠️</span>
+                        <h2 class="card-title">Live API Endpoints Inspector</h2>
+                        <span class="badge-tag">FastAPI Backend</span>
+                    </div>
+                    <div class="header-right">
+                        <span class="toggle-hint">Click to toggle collapse</span>
+                        <span class="chevron-icon" id="api-chevron">▼</span>
+                    </div>
+                </div>
+
+                <div class="api-card-body" id="api-card-body">
+                    <p class="api-desc">
+                        This web frontend communicates directly with your FastAPI server defined in <code class="inline-code">main.py</code>. You can inspect and test the raw API responses below in real-time.
+                    </p>
+
+                    <div class="endpoints-list">
+                        <!-- Endpoint 1: GET / -->
+                        <div class="endpoint-row">
+                            <div class="endpoint-info">
+                                <span class="method-badge get">GET</span>
+                                <code class="endpoint-path">/</code>
+                                <span class="endpoint-summary">Server Health Check & Greeting</span>
+                            </div>
+                            <div class="endpoint-action">
+                                <button class="btn btn-xs btn-outline" id="test-root-btn">▶ Execute</button>
+                            </div>
+                        </div>
+
+                        <!-- Endpoint 2: GET /bot -->
+                        <div class="endpoint-row">
+                            <div class="endpoint-info">
+                                <span class="method-badge get">GET</span>
+                                <code class="endpoint-path">/bot</code>
+                                <span class="endpoint-summary">Ollama Bot Status Verification</span>
+                            </div>
+                            <div class="endpoint-action">
+                                <button class="btn btn-xs btn-outline" id="test-bot-btn">▶ Execute</button>
+                            </div>
+                        </div>
+
+                        <!-- Endpoint 3: GET /bot/code -->
+                        <div class="endpoint-row">
+                            <div class="endpoint-info">
+                                <span class="method-badge get">GET</span>
+                                <code class="endpoint-path">/bot/code</code>
+                                <span class="endpoint-summary">Static AI Completion Test (Say Hello to Raka)</span>
+                            </div>
+                            <div class="endpoint-action">
+                                <button class="btn btn-xs btn-outline" id="test-bot-code-btn">▶ Execute</button>
+                            </div>
+                        </div>
+
+                        <!-- Endpoint 4: POST /bot/code -->
+                        <div class="endpoint-row">
+                            <div class="endpoint-info">
+                                <span class="method-badge post">POST</span>
+                                <code class="endpoint-path">/bot/code</code>
+                                <span class="endpoint-summary">AI Code Explainer (Payload: <code class="inline-code">{"code": "..."}</code>)</span>
+                            </div>
+                            <div class="endpoint-action">
+                                <button class="btn btn-xs btn-outline" id="test-post-btn">▶ Test with Sample</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Terminal Output -->
+                    <div class="api-terminal">
+                        <div class="terminal-header">
+                            <span class="terminal-dots">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                            </span>
+                            <span class="terminal-title">API Response Terminal</span>
+                            <button class="btn-clear-term" id="clear-term-btn">Clear</button>
+                        </div>
+                        <pre class="terminal-body" id="terminal-output">// Click "▶ Execute" on any endpoint above to view raw JSON headers and response body...</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Explanations / History Section -->
+        <section class="history-section" id="history-section">
+            <div class="section-header">
+                <h2 class="section-title">📜 Session Explanations History</h2>
+                <button class="btn btn-xs btn-secondary" id="clear-history-btn" style="display: none;">Clear History</button>
+            </div>
+            <div class="history-grid" id="history-container">
+                <div class="history-empty">
+                    <p>No saved explanations yet. Click <strong>"⭐ Save Snippet"</strong> after generating an explanation to bookmark it here for quick reference.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <p>&copy; 2026 NeuroCode AI &bull; Built with <strong>FastAPI</strong> & <strong>Ollama</strong> (`qwen2.5-coder:3b`) &bull; Custom Vanilla CSS Architecture</p>
+            <div class="footer-links">
+                <a href="#app-header" class="footer-link">Back to Top ↑</a>
+                <span class="separator">|</span>
+                <span class="api-target-info">API Host: <code id="current-api-host">http://127.0.0.1:8000</code></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
